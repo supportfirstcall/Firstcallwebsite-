@@ -1,0 +1,729 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>FirstCall Telehealth</title>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800&family=Inter:wght@400;500&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --navy:  #0B2540;
+      --teal:  #00A88E;
+      --blue:  #1A6FA8;
+      --white: #FFFFFF;
+      --off:   #F5F8FB;
+      --text:  #1C2B3A;
+      --muted: #637080;
+      --line:  #E2ECF4;
+    }
+    html { scroll-behavior: smooth; }
+    body { font-family: 'Inter', sans-serif; color: var(--text); background: var(--white); font-size: 15px; line-height: 1.7; -webkit-font-smoothing: antialiased; }
+
+    /* NAV */
+    nav { height: 62px; background: var(--navy); display: flex; align-items: center; justify-content: space-between; padding: 0 48px; position: sticky; top: 0; z-index: 300; border-bottom: 1px solid rgba(255,255,255,0.07); }
+    .n-logo { display: flex; align-items: center; gap: 9px; text-decoration: none; cursor: pointer; }
+    .n-mark { width: 32px; height: 32px; background: var(--teal); border-radius: 7px; display: flex; align-items: center; justify-content: center; font-family: 'Montserrat', sans-serif; font-weight: 800; font-size: 13px; color: white; flex-shrink: 0; }
+    .n-name { font-family: 'Montserrat', sans-serif; font-weight: 700; font-size: 16px; color: white; }
+    .n-name span { color: var(--teal); }
+    .n-links { display: flex; align-items: center; gap: 2px; }
+    .n-links a { padding: 7px 12px; font-size: 13px; font-weight: 500; color: rgba(255,255,255,0.62); text-decoration: none; border-radius: 6px; transition: all 0.18s; cursor: pointer; white-space: nowrap; }
+    .n-links a:hover, .n-links a.active { color: white; background: rgba(255,255,255,0.09); }
+    .n-cta { background: var(--teal) !important; color: white !important; font-weight: 600 !important; margin-left: 10px; padding: 8px 18px !important; }
+    .burger { display: none; flex-direction: column; gap: 5px; background: none; border: none; cursor: pointer; padding: 4px; }
+    .burger span { display: block; width: 22px; height: 2px; background: rgba(255,255,255,0.75); border-radius: 2px; }
+    .mob-nav { display: none; flex-direction: column; background: var(--navy); border-top: 1px solid rgba(255,255,255,0.08); }
+    .mob-nav.open { display: flex; }
+    .mob-nav a { padding: 14px 24px; font-size: 14px; font-weight: 500; color: rgba(255,255,255,0.75); text-decoration: none; border-bottom: 1px solid rgba(255,255,255,0.06); cursor: pointer; }
+    .mob-nav .mc { background: var(--teal); color: white !important; text-align: center; margin: 14px 24px 20px; border-radius: 8px; border-bottom: none; font-weight: 600; }
+
+    /* PAGE ROUTING */
+    .page { display: none; }
+    .page.active { display: block; }
+
+    /* SHARED */
+    .sec { padding: 80px 48px; }
+    .con { max-width: 960px; margin: 0 auto; }
+    h1 { font-family: 'Montserrat', sans-serif; font-weight: 800; font-size: 44px; line-height: 1.13; letter-spacing: -0.5px; margin-bottom: 18px; }
+    h2 { font-family: 'Montserrat', sans-serif; font-weight: 800; font-size: 30px; color: var(--navy); margin-bottom: 10px; line-height: 1.2; }
+    h3 { font-family: 'Montserrat', sans-serif; font-weight: 700; font-size: 17px; margin-bottom: 6px; }
+    .sub { font-size: 15px; color: var(--muted); margin-bottom: 40px; max-width: 520px; line-height: 1.7; }
+    .micro { color: var(--blue); text-decoration: none; font-size: 14px; font-weight: 600; }
+    .micro:hover { text-decoration: underline; }
+    .pill-row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 24px; }
+    .pill { padding: 8px 18px; border: 1.5px solid var(--line); border-radius: 24px; background: var(--white); font-size: 13px; font-weight: 600; color: var(--muted); cursor: pointer; transition: all 0.18s; font-family: 'Montserrat', sans-serif; }
+    .pill:hover, .pill.on { background: var(--blue); border-color: var(--blue); color: white; }
+    .tp { display: none; }
+    .tp.on { display: block; }
+    .t-box { background: var(--white); border: 1px solid var(--line); border-radius: 12px; padding: 28px 32px; }
+    .t-box h3 { color: var(--navy); font-size: 16px; margin-bottom: 14px; }
+    .t-box ul { list-style: none; }
+    .t-box ul li { padding: 10px 0; border-bottom: 1px solid var(--line); font-size: 14px; display: flex; gap: 10px; }
+    .t-box ul li:last-child { border-bottom: none; }
+    .t-box ul li::before { content:"→"; color: var(--blue); font-weight: 700; flex-shrink: 0; }
+    .steps { list-style: none; counter-reset: s; }
+    .steps li { counter-increment: s; display: flex; gap: 12px; align-items: flex-start; margin-bottom: 12px; font-size: 14px; }
+    .steps li::before { content: counter(s); background: var(--blue); color: white; width: 22px; height: 22px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700; flex-shrink: 0; margin-top: 2px; }
+    .card-grid { display: grid; grid-template-columns: repeat(2,1fr); gap: 16px; }
+    .card { background: var(--off); border: 1px solid var(--line); border-radius: 12px; padding: 24px; transition: all 0.2s; }
+    .card:hover { box-shadow: 0 4px 16px rgba(26,111,168,0.09); transform: translateY(-2px); border-color: var(--blue); }
+    .card .ci { font-size: 24px; margin-bottom: 10px; display: block; }
+    .card h3 { font-size: 15px; color: var(--navy); margin-bottom: 5px; }
+    .card p { font-size: 13px; color: var(--muted); }
+    .dark-box { background: var(--navy); border-radius: 14px; padding: 32px; }
+    .dark-box h3 { color: white; font-size: 18px; margin-bottom: 18px; }
+    .dark-box .steps li { color: rgba(255,255,255,0.85); }
+    .dark-box .steps li::before { background: var(--teal); }
+    .btn-t { background: var(--teal); color: white; padding: 13px 26px; border-radius: 8px; font-family: 'Montserrat', sans-serif; font-weight: 700; font-size: 14px; text-decoration: none; display: inline-block; transition: opacity 0.2s; cursor: pointer; border: none; }
+    .btn-t:hover { opacity: 0.87; }
+    .btn-o { background: transparent; color: var(--blue); border: 1.5px solid var(--blue); padding: 13px 26px; border-radius: 8px; font-family: 'Montserrat', sans-serif; font-weight: 600; font-size: 14px; text-decoration: none; display: inline-block; transition: all 0.2s; cursor: pointer; }
+    .btn-o:hover { background: var(--blue); color: white; }
+    .page-hero { background: var(--navy); padding: 72px 48px 64px; }
+    .page-hero h1 { color: white; font-size: 38px; }
+    .page-hero h1 em { color: var(--teal); font-style: normal; }
+    .page-hero p { color: rgba(255,255,255,0.6); font-size: 16px; max-width: 540px; margin-top: 12px; }
+
+    /* CTA strip */
+    .cta-strip { background: var(--navy); text-align: center; padding: 72px 48px; }
+    .cta-strip h2 { color: white; margin-bottom: 8px; }
+    .cta-strip p { color: rgba(255,255,255,0.55); margin-bottom: 28px; }
+    .cta-strip .btn-white { background: white; color: var(--navy); padding: 13px 28px; border-radius: 8px; font-family: 'Montserrat', sans-serif; font-weight: 700; font-size: 14px; text-decoration: none; display: inline-block; }
+    .cta-strip .btn-og { background: transparent; color: white; border: 1.5px solid rgba(255,255,255,0.35); padding: 13px 28px; border-radius: 8px; font-family: 'Montserrat', sans-serif; font-weight: 600; font-size: 14px; text-decoration: none; display: inline-block; margin-left: 12px; }
+
+    /* FOOTER */
+    footer { background: #081C30; padding: 28px 48px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; }
+    .fl { font-family: 'Montserrat', sans-serif; font-weight: 700; font-size: 14px; color: white; }
+    .fl span { color: var(--teal); }
+    footer p { font-size: 12px; color: rgba(255,255,255,0.32); }
+
+    /* ── HOME PAGE SPECIFIC ── */
+    #home .h-inner { max-width: 960px; margin: 0 auto; display: grid; grid-template-columns: 1fr 1fr; gap: 60px; align-items: center; }
+    #home .hero { background: var(--navy); padding: 96px 48px 88px; position: relative; overflow: hidden; }
+    #home .hero::before { content:''; position:absolute; top:-100px; right:-80px; width:480px; height:480px; background: radial-gradient(circle,rgba(0,168,142,0.11) 0%,transparent 65%); pointer-events:none; }
+    #home h1 { color: white; }
+    #home h1 em { color: var(--teal); font-style: normal; }
+    .h-sub { font-size: 16px; color: rgba(255,255,255,0.62); line-height: 1.75; margin-bottom: 32px; max-width: 440px; }
+    .h-btns { display: flex; gap: 12px; flex-wrap: wrap; }
+    .btn-tw { background: var(--teal); color: white; padding: 13px 26px; border-radius: 8px; font-family: 'Montserrat', sans-serif; font-weight: 700; font-size: 14px; text-decoration: none; display: inline-block; transition: opacity 0.2s; }
+    .btn-tw:hover { opacity: 0.87; }
+    .btn-ow { background: transparent; color: white; border: 1.5px solid rgba(255,255,255,0.3); padding: 13px 26px; border-radius: 8px; font-family: 'Montserrat', sans-serif; font-weight: 600; font-size: 14px; text-decoration: none; display: inline-block; transition: border-color 0.2s; cursor: pointer; }
+    .btn-ow:hover { border-color: rgba(255,255,255,0.65); }
+    .h-panel { background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); border-radius: 16px; padding: 28px; }
+    .h-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-bottom: 22px; padding-bottom: 22px; border-bottom: 1px solid rgba(255,255,255,0.08); }
+    .h-stat-n { font-family: 'Montserrat', sans-serif; font-size: 22px; font-weight: 800; color: var(--teal); display: block; line-height: 1; margin-bottom: 4px; }
+    .h-stat-l { font-size: 11px; color: rgba(255,255,255,0.42); }
+    .toggle-row { display: flex; border: 1px solid rgba(255,255,255,0.12); border-radius: 7px; overflow: hidden; margin-bottom: 14px; }
+    .tog { flex: 1; padding: 9px; border: none; background: transparent; font-size: 12px; font-weight: 600; color: rgba(255,255,255,0.48); cursor: pointer; font-family: 'Montserrat', sans-serif; transition: all 0.18s; }
+    .tog.on { background: var(--teal); color: white; }
+    .cp { display: none; }
+    .cp.on { display: block; }
+    .clist { list-style: none; }
+    .clist li { padding: 8px 0; border-bottom: 1px solid rgba(255,255,255,0.06); font-size: 13px; display: flex; gap: 9px; color: rgba(255,255,255,0.72); }
+    .clist li:last-child { border-bottom: none; }
+    .ok { color: var(--teal); }
+    .no { color: #E05555; }
+
+    /* ── ROI CALCULATOR ── */
+    .roi-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; align-items: start; }
+    .roi-form { background: var(--off); border: 1px solid var(--line); border-radius: 14px; padding: 32px; }
+    .roi-result { background: var(--navy); border-radius: 14px; padding: 32px; }
+    .form-group { margin-bottom: 20px; }
+    .form-group label { display: block; font-size: 13px; font-weight: 600; color: var(--navy); margin-bottom: 6px; font-family: 'Montserrat', sans-serif; }
+    .form-group input, .form-group select { width: 100%; padding: 10px 14px; border: 1.5px solid var(--line); border-radius: 8px; font-size: 14px; color: var(--text); background: var(--white); font-family: 'Inter', sans-serif; outline: none; transition: border-color 0.2s; }
+    .form-group input:focus, .form-group select:focus { border-color: var(--blue); }
+    .roi-result h3 { color: white; font-size: 16px; margin-bottom: 20px; }
+    .roi-metric { display: flex; justify-content: space-between; align-items: center; padding: 12px 0; border-bottom: 1px solid rgba(255,255,255,0.08); }
+    .roi-metric:last-child { border-bottom: none; }
+    .roi-metric .lbl { font-size: 13px; color: rgba(255,255,255,0.6); }
+    .roi-metric .val { font-family: 'Montserrat', sans-serif; font-size: 20px; font-weight: 800; color: var(--teal); }
+    .roi-note { font-size: 11px; color: rgba(255,255,255,0.35); margin-top: 16px; line-height: 1.5; }
+    .calc-btn { width: 100%; margin-top: 8px; padding: 13px; background: var(--teal); color: white; border: none; border-radius: 8px; font-family: 'Montserrat', sans-serif; font-weight: 700; font-size: 14px; cursor: pointer; transition: opacity 0.2s; }
+    .calc-btn:hover { opacity: 0.87; }
+
+    /* ── HOW IT WORKS ── */
+    .hiw-steps { display: grid; grid-template-columns: repeat(4,1fr); gap: 20px; margin-bottom: 48px; }
+    .hiw-step { background: var(--off); border: 1px solid var(--line); border-radius: 12px; padding: 24px; text-align: center; position: relative; }
+    .hiw-step::after { content: '→'; position: absolute; right: -14px; top: 50%; transform: translateY(-50%); font-size: 18px; color: var(--line); font-weight: 700; }
+    .hiw-step:last-child::after { display: none; }
+    .hiw-num { width: 40px; height: 40px; border-radius: 50%; background: var(--teal); color: white; font-family: 'Montserrat', sans-serif; font-weight: 800; font-size: 16px; display: flex; align-items: center; justify-content: center; margin: 0 auto 14px; }
+    .hiw-step h3 { font-size: 14px; color: var(--navy); margin-bottom: 6px; }
+    .hiw-step p { font-size: 12px; color: var(--muted); line-height: 1.55; }
+    .hiw-detail { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+    .hiw-card { background: var(--off); border: 1px solid var(--line); border-radius: 12px; padding: 24px; }
+    .hiw-card h3 { font-size: 15px; color: var(--navy); margin-bottom: 12px; }
+    .hiw-card ul { list-style: none; }
+    .hiw-card ul li { font-size: 13px; padding: 8px 0; border-bottom: 1px solid var(--line); display: flex; gap: 8px; }
+    .hiw-card ul li:last-child { border-bottom: none; }
+    .hiw-card ul li::before { content: "✓"; color: var(--teal); font-weight: 700; flex-shrink: 0; }
+
+    /* ── OSHA ── */
+    .osha-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; align-items: start; }
+    .osha-list { list-style: none; }
+    .osha-list li { display: flex; gap: 14px; padding: 14px 0; border-bottom: 1px solid var(--line); align-items: flex-start; }
+    .osha-list li:last-child { border-bottom: none; }
+    .oi { width: 36px; height: 36px; background: var(--off); border: 1px solid var(--line); border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 16px; flex-shrink: 0; }
+    .osha-list li strong { display: block; font-family: 'Montserrat', sans-serif; font-size: 13px; font-weight: 700; color: var(--navy); margin-bottom: 2px; }
+    .osha-list li span { font-size: 12px; color: var(--muted); }
+    .osha-form { background: var(--off); border: 1px solid var(--line); border-radius: 14px; padding: 28px; }
+    .osha-form h3 { font-size: 16px; color: var(--navy); margin-bottom: 18px; }
+    textarea { width: 100%; padding: 10px 14px; border: 1.5px solid var(--line); border-radius: 8px; font-size: 14px; color: var(--text); background: var(--white); font-family: 'Inter', sans-serif; resize: vertical; min-height: 80px; outline: none; }
+    textarea:focus { border-color: var(--blue); }
+    .radio-row { display: flex; gap: 16px; flex-wrap: wrap; margin-top: 6px; }
+    .radio-row label { display: flex; align-items: center; gap: 6px; font-size: 13px; cursor: pointer; }
+
+    /* ── IT & SECURITY ── */
+    .sec-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 16px; margin-bottom: 40px; }
+    .sec-card { background: var(--off); border: 1px solid var(--line); border-radius: 12px; padding: 22px; }
+    .sec-card .si { font-size: 22px; margin-bottom: 10px; display: block; }
+    .sec-card h3 { font-size: 14px; color: var(--navy); margin-bottom: 5px; }
+    .sec-card p { font-size: 12px; color: var(--muted); line-height: 1.55; }
+    .cert-row { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 16px; }
+    .cert { background: var(--white); border: 1px solid var(--line); border-radius: 8px; padding: 10px 16px; font-size: 12px; font-weight: 600; color: var(--navy); font-family: 'Montserrat', sans-serif; display: flex; align-items: center; gap: 6px; }
+
+    /* ── SERVICES ── */
+    .svc-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 16px; }
+    .svc-card { background: var(--off); border: 1px solid var(--line); border-radius: 12px; padding: 24px; transition: all 0.2s; }
+    .svc-card:hover { box-shadow: 0 4px 16px rgba(26,111,168,0.09); transform: translateY(-2px); border-color: var(--blue); }
+    .svc-card .si { font-size: 26px; margin-bottom: 12px; display: block; }
+    .svc-card h3 { font-size: 15px; color: var(--navy); margin-bottom: 6px; }
+    .svc-card p { font-size: 13px; color: var(--muted); line-height: 1.6; }
+
+    /* ── RESOURCES ── */
+    .res-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 16px; }
+    .res-card { background: var(--off); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; transition: all 0.2s; }
+    .res-card:hover { box-shadow: 0 4px 16px rgba(26,111,168,0.09); transform: translateY(-2px); }
+    .res-top { background: var(--navy); padding: 20px; display: flex; align-items: center; gap: 10px; }
+    .res-top .ri { font-size: 22px; }
+    .res-top .rt { font-family: 'Montserrat', sans-serif; font-size: 11px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: var(--teal); }
+    .res-body { padding: 18px 20px; }
+    .res-body h3 { font-size: 14px; color: var(--navy); margin-bottom: 6px; }
+    .res-body p { font-size: 12px; color: var(--muted); line-height: 1.55; margin-bottom: 12px; }
+    .res-body a { font-size: 12px; font-weight: 600; color: var(--blue); text-decoration: none; }
+
+    /* RESPONSIVE */
+    @media (max-width: 860px) {
+      nav { padding: 0 22px; }
+      .n-links { display: none; }
+      .burger { display: flex; }
+      #home .hero { padding: 64px 22px 60px; }
+      #home .h-inner { grid-template-columns: 1fr; gap: 32px; }
+      #home h1 { font-size: 32px; }
+      .page-hero { padding: 56px 22px 48px; }
+      .page-hero h1 { font-size: 28px; }
+      .sec { padding: 56px 22px; }
+      .roi-grid, .osha-grid, .hiw-detail { grid-template-columns: 1fr; }
+      .hiw-steps { grid-template-columns: 1fr 1fr; }
+      .sec-grid, .svc-grid, .res-grid { grid-template-columns: 1fr 1fr; }
+      .card-grid { grid-template-columns: 1fr; }
+      footer { padding: 22px; flex-direction: column; text-align: center; }
+    }
+    @media (max-width: 560px) {
+      #home .hero { padding: 48px 16px; }
+      #home h1 { font-size: 26px; }
+      .sec { padding: 44px 16px; }
+      h2 { font-size: 24px; }
+      .hiw-steps { grid-template-columns: 1fr; }
+      .sec-grid, .svc-grid, .res-grid { grid-template-columns: 1fr; }
+      .h-btns { flex-direction: column; }
+      footer { padding: 20px 16px; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="n-logo" onclick="showPage('home')">
+    <div class="n-mark">FC</div>
+    <span class="n-name">First<span>Call</span> Telehealth</span>
+  </div>
+  <div class="n-links" id="navLinks">
+    <a onclick="showPage('home')" class="active" id="nav-home">Home</a>
+    <a onclick="showPage('services')" id="nav-services">Services</a>
+    <a onclick="showPage('resources')" id="nav-resources">Resources</a>
+    <a onclick="showPage('roi')" id="nav-roi">ROI Calculator</a>
+    <a onclick="showPage('osha')" id="nav-osha">OSHA Reporting</a>
+    <a onclick="showPage('hiw')" id="nav-hiw">How It Works</a>
+    <a onclick="showPage('itsec')" id="nav-itsec">IT & Security</a>
+    <a onclick="showPage('home')" class="n-cta">Get Started</a>
+  </div>
+  <button class="burger" onclick="document.getElementById('mob').classList.toggle('open')" aria-label="Menu">
+    <span></span><span></span><span></span>
+  </button>
+</nav>
+<div class="mob-nav" id="mob">
+  <a onclick="showPage('home');document.getElementById('mob').classList.remove('open')">Home</a>
+  <a onclick="showPage('services');document.getElementById('mob').classList.remove('open')">Services</a>
+  <a onclick="showPage('resources');document.getElementById('mob').classList.remove('open')">Resources</a>
+  <a onclick="showPage('roi');document.getElementById('mob').classList.remove('open')">ROI Calculator</a>
+  <a onclick="showPage('osha');document.getElementById('mob').classList.remove('open')">OSHA Reporting</a>
+  <a onclick="showPage('hiw');document.getElementById('mob').classList.remove('open')">How It Works</a>
+  <a onclick="showPage('itsec');document.getElementById('mob').classList.remove('open')">IT & Security</a>
+  <a class="mc" onclick="showPage('home');document.getElementById('mob').classList.remove('open')">Get Started</a>
+</div>
+
+<!-- ══════════ HOME ══════════ -->
+<div class="page active" id="home">
+  <div class="hero">
+    <div class="h-inner">
+      <div>
+        <h1>Complete tele-triage for <em>first responders</em></h1>
+        <p class="h-sub">An occupational health virtual urgent care clinic — built for injuries and exposures in first responder and high-risk workplaces. Clinician-led, physician-supervised, documented and done.</p>
+        <div class="h-btns">
+          <a onclick="showPage('hiw')" class="btn-tw">See How It Works</a>
+          <a onclick="showPage('services')" class="btn-ow">Our Services</a>
+        </div>
+      </div>
+      <div>
+        <div class="h-panel">
+          <div class="h-stats">
+            <div><span class="h-stat-n">24/7</span><span class="h-stat-l">Portal access</span></div>
+            <div><span class="h-stat-n">7a–12a</span><span class="h-stat-l">Clinician evaluations</span></div>
+            <div><span class="h-stat-n">↓ ER Visits</span><span class="h-stat-l">Fewer unnecessary visits</span></div>
+            <div><span class="h-stat-n">Lower</span><span class="h-stat-l">Cost per injury case</span></div>
+          </div>
+          <div class="toggle-row">
+            <button class="tog on" onclick="showC('fc',this)">✅ FirstCall</button>
+            <button class="tog" onclick="showC('er',this)">🏥 ER / Urgent Care</button>
+          </div>
+          <div id="fc" class="cp on"><ul class="clist">
+            <li><span class="ok">✓</span>On-shift evaluation — no travel, no lost time</li>
+            <li><span class="ok">✓</span>Clinician-led, physician-supervised care</li>
+            <li><span class="ok">✓</span>Audit-ready workers' comp documentation</li>
+            <li><span class="ok">✓</span>ACOEM & ODG evidence-based protocols</li>
+          </ul></div>
+          <div id="er" class="cp"><ul class="clist">
+            <li><span class="no">✗</span>Hours of wait — employee pulled off duty</li>
+            <li><span class="no">✗</span>General physicians, not occupational specialists</li>
+            <li><span class="no">✗</span>No connection to agency HR or legal needs</li>
+            <li><span class="no">✗</span>Higher cost and greater escalation risk</li>
+          </ul></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+
+  <div class="sec" style="background:var(--navy);border-top:1px solid rgba(255,255,255,0.07);">
+    <div class="con">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:60px;align-items:center;">
+        <div>
+          <h2 style="color:white;font-size:26px;margin-bottom:16px;">Every Unnecessary ER Visit Costs You Time, Money, and Productivity</h2>
+          
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;">
+          <div style="background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.1);border-radius:12px;padding:22px;">
+            <span style="font-family:'Montserrat',sans-serif;font-size:28px;font-weight:800;color:var(--teal);display:block;margin-bottom:6px;">$2,230</span>
+            <span style="font-size:13px;color:rgba(255,255,255,0.75);display:block;margin-bottom:6px;">Avg. cost of a non-emergency ER visit</span>
+            <span style="font-size:10px;color:rgba(255,255,255,0.35);">FAIR Health Consumer Cost Lookup</span>
+          </div>
+          <div style="background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.1);border-radius:12px;padding:22px;">
+            <span style="font-family:'Montserrat',sans-serif;font-size:28px;font-weight:800;color:var(--teal);display:block;margin-bottom:6px;">3–4 hrs</span>
+            <span style="font-size:13px;color:rgba(255,255,255,0.75);display:block;margin-bottom:6px;">Typical lost time per worker per ER visit</span>
+            <span style="font-size:10px;color:rgba(255,255,255,0.35);">ACEP Patient Flow Data</span>
+          </div>
+          <div style="background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.1);border-radius:12px;padding:22px;">
+            <span style="font-family:'Montserrat',sans-serif;font-size:28px;font-weight:800;color:var(--teal);display:block;margin-bottom:6px;">71%</span>
+            <span style="font-size:13px;color:rgba(255,255,255,0.75);display:block;margin-bottom:6px;">Of ER visits classified as non-emergency</span>
+            <span style="font-size:10px;color:rgba(255,255,255,0.35);">Annals of Emergency Medicine</span>
+          </div>
+          <div style="background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.1);border-radius:12px;padding:22px;">
+            <span style="font-family:'Montserrat',sans-serif;font-size:28px;font-weight:800;color:var(--teal);display:block;margin-bottom:6px;">Higher</span>
+            <span style="font-size:13px;color:rgba(255,255,255,0.75);display:block;margin-bottom:6px;">WC claim costs when ER is first point of care</span>
+            <span style="font-size:10px;color:rgba(255,255,255,0.35);">CWCI Industry Research</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="sec" style="background:var(--off);border-top:1px solid var(--line)">
+    <div class="con">
+      <h2>Who We Serve</h2>
+      <div class="pill-row">
+        <button class="pill on" onclick="showT('police',this)">🚔 Police</button>
+        <button class="pill" onclick="showT('fire',this)">🔥 Fire</button>
+        <button class="pill" onclick="showT('ems',this)">🚑 EMS</button>
+        <button class="pill" onclick="showT('other',this)">🛡 Security</button>
+        <button class="pill" onclick="showT('health',this)">🏥 Healthcare</button>
+      </div>
+      <div id="police" class="tp on"><div class="t-box"><h3>Police Departments</h3><ul>
+        <li>24/7 fit-for-duty evaluations for sworn and civilian staff</li>
+        <li>Same-shift consults — no ER visits, no lost patrol hours</li>
+        <li>Documentation built for union and workers' comp requirements</li>
+      </ul></div></div>
+      <div id="fire" class="tp"><div class="t-box"><h3>Fire Departments</h3><ul>
+        <li>Immediate guidance after strains, smoke exposure, and on-scene incidents</li>
+        <li>Post-exposure protocols aligned with OSHA and NFPA</li>
+        <li>Return-to-duty documentation that meets labor and arbitration standards</li>
+      </ul></div></div>
+      <div id="ems" class="tp"><div class="t-box"><h3>EMS Providers</h3><ul>
+        <li>Keeps units in service — routes minor injuries away from the ER</li>
+        <li>Consistent triage and documentation across shifts and stations</li>
+        <li>Evaluations calibrated to the pace of emergency operations</li>
+      </ul></div></div>
+      <div id="other" class="tp"><div class="t-box"><h3>Security & High-Risk Teams</h3><ul>
+        <li>Triage tailored to union and workers' comp requirements</li>
+        <li>Role-based portal access for supervisors, HR, and risk management</li>
+        <li>Scalable across multi-site, multi-department agencies</li>
+      </ul></div></div>
+      <div id="health" class="tp"><div class="t-box"><h3>Healthcare Facilities</h3><ul>
+        <li>On-demand occupational health for staff injuries and exposures</li>
+        <li>Reduces ER diversions and keeps clinical staff on the floor</li>
+        <li>HIPAA-compliant documentation aligned with Joint Commission standards</li>
+      </ul></div></div>
+    </div>
+  </div>
+
+  <div class="sec" style="border-top:1px solid var(--line);background:var(--off);">
+    <div class="con">
+
+      <div style="margin-bottom:36px;">
+        <span style="font-size:11px;font-weight:700;letter-spacing:1.4px;text-transform:uppercase;color:var(--teal);font-family:'Montserrat',sans-serif;display:block;margin-bottom:8px;">Employer &amp; Facility Portal</span>
+        <h2 style="margin-bottom:10px;">Full Visibility. Complete Control.</h2>
+        <p style="font-size:15px;color:var(--muted);max-width:520px;">A secure employer dashboard that tracks every case from first report through resolution — with OSHA compliance built in.</p>
+      </div>
+
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:24px;align-items:start;">
+
+        <!-- FLOW DIAGRAM -->
+        <div style="background:var(--white);border:1px solid var(--line);border-radius:14px;padding:28px 30px;">
+          <div style="position:relative;padding-left:20px;border-left:2px solid var(--teal);">
+
+            <div style="margin-bottom:0;">
+              <!-- Node 1 -->
+              <div style="display:flex;align-items:flex-start;gap:14px;margin-bottom:8px;">
+                <div style="width:36px;height:36px;background:var(--teal);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0;position:relative;left:-30px;margin-right:-16px;">📥</div>
+                <div style="padding-top:4px;">
+                  <span style="font-family:'Montserrat',sans-serif;font-weight:700;font-size:13px;color:var(--navy);display:block;">Case Management</span>
+                  <span style="font-size:12px;color:var(--muted);">Track every injury case from intake through resolution with structured clinical notes.</span>
+                </div>
+              </div>
+              <div style="width:2px;height:18px;background:var(--line);margin-left:4px;margin-bottom:8px;"></div>
+
+              <!-- Node 2 -->
+              <div style="display:flex;align-items:flex-start;gap:14px;margin-bottom:8px;">
+                <div style="width:36px;height:36px;background:#E8F4FB;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0;position:relative;left:-30px;margin-right:-16px;">🔔</div>
+                <div style="padding-top:4px;">
+                  <span style="font-family:'Montserrat',sans-serif;font-weight:700;font-size:13px;color:var(--navy);display:block;">Real-Time Updates</span>
+                  <span style="font-size:12px;color:var(--muted);">Live case status and clinician notes — visible the moment they're documented.</span>
+                </div>
+              </div>
+              <div style="width:2px;height:18px;background:var(--line);margin-left:4px;margin-bottom:8px;"></div>
+
+              <!-- Node 3 -->
+              <div style="display:flex;align-items:flex-start;gap:14px;margin-bottom:8px;">
+                <div style="width:36px;height:36px;background:#FFF3E8;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0;position:relative;left:-30px;margin-right:-16px;">☣️</div>
+                <div style="padding-top:4px;">
+                  <span style="font-family:'Montserrat',sans-serif;font-weight:700;font-size:13px;color:var(--navy);display:block;">Exposure Tracking</span>
+                  <span style="font-size:12px;color:var(--muted);">BBP and infectious disease exposure cases with automated follow-up scheduling.</span>
+                </div>
+              </div>
+              <div style="width:2px;height:18px;background:var(--line);margin-left:4px;margin-bottom:8px;"></div>
+
+              <!-- Node 4 -->
+              <div style="display:flex;align-items:flex-start;gap:14px;margin-bottom:8px;">
+                <div style="width:36px;height:36px;background:#E8F7F4;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0;position:relative;left:-30px;margin-right:-16px;">📋</div>
+                <div style="padding-top:4px;">
+                  <div style="display:flex;align-items:center;gap:8px;margin-bottom:2px;">
+                    <span style="font-family:'Montserrat',sans-serif;font-weight:700;font-size:13px;color:var(--navy);">OSHA 300/301 Integration</span>
+                    <span style="background:var(--teal);color:white;font-size:10px;font-weight:700;padding:2px 7px;border-radius:10px;font-family:'Montserrat',sans-serif;">NEW</span>
+                  </div>
+                  <span style="font-size:12px;color:var(--muted);">Auto-generated injury reports and recordability determinations — no manual entry.</span>
+                </div>
+              </div>
+              <div style="width:2px;height:18px;background:var(--line);margin-left:4px;margin-bottom:8px;"></div>
+
+              <!-- Node 5 -->
+              <div style="display:flex;align-items:flex-start;gap:14px;">
+                <div style="width:36px;height:36px;background:#EEF2FF;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0;position:relative;left:-30px;margin-right:-16px;">📊</div>
+                <div style="padding-top:4px;">
+                  <span style="font-family:'Montserrat',sans-serif;font-weight:700;font-size:13px;color:var(--navy);display:block;">Cost &amp; Utilization</span>
+                  <span style="font-size:12px;color:var(--muted);">ER diversion rates, cost displacement data, and injury trends — exportable and audit-ready.</span>
+                </div>
+              </div>
+
+            </div>
+          </div>
+        </div>
+
+        <!-- EMPLOYEE PORTAL -->
+        <div style="border:1px solid var(--line);border-radius:14px;overflow:hidden;">
+          <div style="padding:22px 26px 18px;border-bottom:1px solid var(--line);background:var(--navy);">
+            <h3 style="color:white;font-family:'Montserrat',sans-serif;font-size:16px;font-weight:700;margin-bottom:4px;">Employee Portal</h3>
+            <p style="font-size:13px;color:rgba(255,255,255,0.55);">Portal access 24/7 · Clinician evaluations 7am–12am</p>
+          </div>
+          <div style="padding:22px 26px;background:var(--white);">
+            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px;">
+              <button class="ch-btn on" onclick="showJ('hurt',this)" style="padding:8px 14px;border:1.5px solid var(--blue);border-radius:7px;background:var(--blue);color:white;font-size:12px;font-weight:600;cursor:pointer;font-family:'Montserrat',sans-serif;">I'm hurt — what's next?</button>
+              <button class="ch-btn" onclick="showJ('super',this)" style="padding:8px 14px;border:1.5px solid var(--blue);border-radius:7px;background:var(--white);color:var(--blue);font-size:12px;font-weight:600;cursor:pointer;font-family:'Montserrat',sans-serif;">I'm a supervisor</button>
+            </div>
+            <div id="hurt" class="jp on">
+              <ul style="list-style:none;">
+                <li style="display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--line);font-size:14px;"><span style="color:var(--teal);flex-shrink:0;font-weight:700;">✓</span>Report by phone or portal — same shift</li>
+                <li style="display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--line);font-size:14px;"><span style="color:var(--teal);flex-shrink:0;font-weight:700;">✓</span>Connect with a clinician in minutes</li>
+                <li style="display:flex;gap:10px;align-items:flex-start;padding:10px 0;font-size:14px;"><span style="color:var(--teal);flex-shrink:0;font-weight:700;">✓</span>Receive a clear recommendation — documented and secured</li>
+              </ul>
+            </div>
+            <div id="super" class="jp">
+              <ul style="list-style:none;">
+                <li style="display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--line);font-size:14px;"><span style="color:var(--teal);flex-shrink:0;font-weight:700;">✓</span>Activate your agency — onboarding under one hour</li>
+                <li style="display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--line);font-size:14px;"><span style="color:var(--teal);flex-shrink:0;font-weight:700;">✓</span>Set role-based access for HR and command staff</li>
+                <li style="display:flex;gap:10px;align-items:flex-start;padding:10px 0;font-size:14px;"><span style="color:var(--teal);flex-shrink:0;font-weight:700;">✓</span>Go live — injuries routed through FirstCall from day one</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <div class="cta-strip">
+    <div class="con">
+      <h2>Ready to protect your people?</h2>
+      <p>Faster care. Cleaner documentation. Fewer lost shifts.</p>
+      <a href="#" class="btn-white">Schedule a Demo</a>
+      <a onclick="showPage('services')" class="btn-og">Explore Services</a>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════ SERVICES ══════════ -->
+<div class="page" id="services">
+  <div class="page-hero"><div class="con">
+    <span style="font-size:11px;font-weight:700;letter-spacing:1.4px;text-transform:uppercase;color:var(--teal);font-family:'Montserrat',sans-serif;display:block;margin-bottom:10px;">Core Services</span>
+    <h1>What We <em>Deliver</em></h1>
+    <p>Integrated services — each designed to reduce unnecessary ER utilization, establish clear escalation thresholds, and produce reliable clinical documentation.</p>
+    
+  </div></div>
+  <div class="sec"><div class="con">
+    <div class="svc-grid">
+      <div class="svc-card"><span class="si">🩺</span><h3>Injury Triage & Evaluation</h3><p>Same-shift phone or video evaluation for musculoskeletal injuries, lacerations, exposures, and more — by an APP with physician oversight.</p></div>
+      <div class="svc-card"><span class="si">📋</span><h3>Fit-for-Duty Decisions</h3><p>Clear same-duty, modified-duty, or off-duty recommendations with defensible clinical rationale and documentation.</p></div>
+      <div class="svc-card"><span class="si">☣️</span><h3>Exposure Management & PEP</h3><p>Bloodborne pathogen, chemical, and smoke exposure protocols aligned with CDC, OSHA, and NFPA. FirstCall initiates Post-Exposure Prophylaxis (PEP) evaluation and referral within the critical 72-hour window — documented and tracked through your portal.</p></div>
+      <div class="svc-card"><span class="si">📄</span><h3>Workers' Comp Documentation</h3><p>Audit-ready first reports of injury, triage notes, and return-to-duty plans — delivered instantly to your portal.</p></div>
+      <div class="svc-card"><span class="si">🔄</span><h3>Return-to-Duty Coordination</h3><p>Ongoing follow-up and modified-duty tracking until the employee is fully cleared.</p></div>
+      <div class="svc-card"><span class="si">📊</span><h3>Employer Analytics</h3><p>Dashboards showing injury trends, response times, ER avoidance rates, and cost savings over time.</p></div>
+      <div class="svc-card"><span class="si">🩹</span><h3>Bridge Treatment</h3><p>Interim clinical guidance for employees awaiting follow-up care — managing symptoms, preventing escalation, and keeping documentation current without an unnecessary ER visit.</p></div>
+      <div class="svc-card"><span class="si">🔬</span><h3>Diagnostics & Lab Coordination</h3><p>Clinicians order and coordinate lab work, imaging referrals, and diagnostic testing as part of the injury evaluation — results routed back through the employer portal.</p></div>
+      <div class="svc-card"><span class="si">⚖️</span><h3>OSHA Reporting Support</h3><p>Auto-generated first reports of injury, OSHA 300 log recordability determinations, and audit-ready documentation — delivered at the point of care, not after the fact.</p><br/><a onclick="showPage('osha')" class="micro" style="color:var(--blue)">Go to OSHA Reporting →</a></div>
+    </div>
+  </div></div>
+  <div class="cta-strip"><div class="con">
+    <h2>See how it fits your agency</h2>
+    <p>Talk to the FirstCall team about your specific needs.</p>
+    <a href="#" class="btn-white">Schedule a Demo</a>
+  </div></div>
+</div>
+
+<!-- ══════════ RESOURCES ══════════ -->
+<div class="page" id="resources">
+  <div class="page-hero"><div class="con">
+    <h1><em>Resources</em></h1>
+    <p>Guides, templates, and research to help agencies make the most of FirstCall Telehealth.</p>
+  </div></div>
+  <div class="sec"><div class="con">
+    <div class="res-grid">
+      <div class="res-card"><div class="res-top"><span class="ri">📘</span><span class="rt">Guide</span></div><div class="res-body"><h3>Occupational Injury Triage for Police Departments</h3><p>A step-by-step guide to routing on-shift injuries through telehealth instead of the ER.</p><a href="#">Download PDF →</a></div></div>
+      <div class="res-card"><div class="res-top"><span class="ri">📗</span><span class="rt">Guide</span></div><div class="res-body"><h3>Smoke & Chemical Exposure Protocols for Fire</h3><p>OSHA and NFPA-aligned procedures for post-exposure evaluation and documentation.</p><a href="#">Download PDF →</a></div></div>
+      <div class="res-card"><div class="res-top"><span class="ri">📊</span><span class="rt">Report</span></div><div class="res-body"><h3>Telehealth ROI for Public Safety Agencies</h3><p>Case study data on ER avoidance, cost savings, and lost time reduction across FirstCall clients.</p><a href="#">Download PDF →</a></div></div>
+      <div class="res-card"><div class="res-top"><span class="ri">⚖️</span><span class="rt">Template</span></div><div class="res-body"><h3>Workers' Comp Documentation Checklist</h3><p>Ensure every injury report meets OSHA, state workers' comp, and union documentation standards.</p><a href="#">Download PDF →</a></div></div>
+      <div class="res-card"><div class="res-top"><span class="ri">🎥</span><span class="rt">Webinar</span></div><div class="res-body"><h3>How EMS Leaders Use Telehealth as a Force Multiplier</h3><p>On-demand webinar on keeping units in service while improving injury documentation quality.</p><a href="#">Watch Now →</a></div></div>
+      <div class="res-card"><div class="res-top"><span class="ri">📋</span><span class="rt">Template</span></div><div class="res-body"><h3>HIPAA Authorization & Consent Forms</h3><p>Pre-built authorization templates for employee consent and records sharing with HR and supervisors.</p><a href="#">Download PDF →</a></div></div>
+    </div>
+  </div></div>
+</div>
+
+<!-- ══════════ ROI CALCULATOR ══════════ -->
+<div class="page" id="roi">
+  <div class="page-hero"><div class="con">
+    <h1><em>ROI Calculator</em></h1>
+    <p>Estimate the cost savings FirstCall Telehealth delivers for your agency.</p>
+  </div></div>
+  <div class="sec"><div class="con">
+    <div class="roi-grid">
+      <div class="roi-form">
+        <h3 style="color:var(--navy);margin-bottom:20px;">Your Agency</h3>
+        <div class="form-group"><label>Number of employees</label><input type="number" id="emp" placeholder="e.g. 200" oninput="calcROI()"/></div>
+        <div class="form-group"><label>Avg. injuries per employee per year</label><input type="number" id="inj" placeholder="e.g. 0.3" step="0.1" oninput="calcROI()"/></div>
+        <div class="form-group"><label>Avg. ER visit cost ($)</label><input type="number" id="er_cost" placeholder="e.g. 1800" oninput="calcROI()"/></div>
+        <div class="form-group"><label>Avg. lost time per ER visit (hours)</label><input type="number" id="lost" placeholder="e.g. 4" oninput="calcROI()"/></div>
+        <div class="form-group"><label>Avg. hourly rate ($)</label><input type="number" id="rate" placeholder="e.g. 55" oninput="calcROI()"/></div>
+        <button class="calc-btn" onclick="calcROI()">Calculate Savings</button>
+      </div>
+      <div class="roi-result">
+        <h3>Estimated Annual Savings</h3>
+        <div class="roi-metric"><span class="lbl">ER visits avoided (est. 93%)</span><span class="val" id="r-er">—</span></div>
+        <div class="roi-metric"><span class="lbl">ER cost savings</span><span class="val" id="r-cost">—</span></div>
+        <div class="roi-metric"><span class="lbl">Lost time hours saved</span><span class="val" id="r-time">—</span></div>
+        <div class="roi-metric"><span class="lbl">Productivity value recovered</span><span class="val" id="r-prod">—</span></div>
+        <div class="roi-metric"><span class="lbl" style="font-weight:700;color:white;">Total estimated savings</span><span class="val" id="r-total" style="font-size:26px;">—</span></div>
+        <p class="roi-note">* Estimates based on 93% ER avoidance rate and avg. response time data. Actual results vary by agency size and injury mix. Contact FirstCall for a tailored analysis.</p>
+      </div>
+    </div>
+  </div></div>
+  <div class="cta-strip"><div class="con">
+    <h2>Want a tailored analysis?</h2>
+    <p>Our team will model the ROI specific to your agency's injury history and workforce.</p>
+    <a href="#" class="btn-white">Talk to the Team</a>
+  </div></div>
+</div>
+
+<!-- ══════════ OSHA REPORTING ══════════ -->
+<div class="page" id="osha">
+  <div class="page-hero"><div class="con">
+    <h1><em>OSHA Reporting</em></h1>
+    <p>FirstCall generates the documentation you need — automatically, at the point of care.</p>
+  </div></div>
+  <div class="sec"><div class="con">
+    <div class="osha-grid">
+      <ul class="osha-list">
+        <li><div class="oi">📋</div><div><strong>First Report of Injury</strong><span>Auto-generated at the close of every FirstCall evaluation — formatted for your state's workers' comp system.</span></div></li>
+        <li><div class="oi">📝</div><div><strong>OSHA 300 Log Support</strong><span>Clinical triage notes include OSHA recordability determinations, reducing compliance burden on HR and supervisors.</span></div></li>
+        <li><div class="oi">🔁</div><div><strong>Return-to-Duty Tracking</strong><span>Modified-duty and return-to-full-duty decisions documented and updated through the employer portal in real time.</span></div></li>
+        <li><div class="oi">⚖️</div><div><strong>Labor & Union Ready</strong><span>All documentation formatted to meet union agreement requirements and withstand labor arbitration scrutiny.</span></div></li>
+        <li><div class="oi">🔒</div><div><strong>Audit Trail</strong><span>Every clinical interaction is time-stamped, encrypted, and stored with a full audit trail — accessible by authorized staff only.</span></div></li>
+      </ul>
+      <div class="osha-form">
+        <h3>Start an Injury Report</h3>
+        <div class="form-group"><label>Employee name</label><input type="text" placeholder="Full name"/></div>
+        <div class="form-group"><label>Date of injury</label><input type="date"/></div>
+        <div class="form-group"><label>Agency / Department</label><input type="text" placeholder="e.g. Boston PD, Engine 7"/></div>
+        <div class="form-group"><label>Incident type</label>
+          <select><option>Musculoskeletal injury</option><option>Laceration / puncture</option><option>Bloodborne pathogen exposure</option><option>Smoke / chemical exposure</option><option>Other</option></select>
+        </div>
+        <div class="form-group"><label>Brief description</label><textarea placeholder="Describe what happened..."></textarea></div>
+        <div class="form-group"><label>OSHA recordable?</label>
+          <div class="radio-row">
+            <label><input type="radio" name="osha" value="yes"/> Yes</label>
+            <label><input type="radio" name="osha" value="no"/> No</label>
+            <label><input type="radio" name="osha" value="pending" checked/> Pending clinical review</label>
+          </div>
+        </div>
+        <button class="calc-btn">Submit to FirstCall</button>
+      </div>
+    </div>
+  </div></div>
+</div>
+
+<!-- ══════════ HOW IT WORKS ══════════ -->
+<div class="page" id="hiw">
+  <div class="page-hero"><div class="con">
+    <h1>From injury to resolution — <em>four steps</em></h1>
+    
+  </div></div>
+  <div class="sec"><div class="con">
+    <div class="hiw-steps">
+      <div class="hiw-step"><div class="hiw-num">1</div><h3>Injury occurs on shift</h3><p>Employee or supervisor initiates a FirstCall session immediately — no referral needed.</p></div>
+      <div class="hiw-step"><div class="hiw-num">2</div><h3>Connect in &lt;15 minutes</h3><p>A clinician connects by phone or secure video — with physician oversight available in real time.</p></div>
+      <div class="hiw-step"><div class="hiw-num">3</div><h3>Clear recommendation</h3><p>Same-duty, modified-duty, or off-duty — backed by ACOEM and ODG guidelines and communicated through the portal instantly.</p></div>
+      <div class="hiw-step"><div class="hiw-num">4</div><h3>Documentation delivered</h3><p>HIPAA-compliant triage notes and OSHA documentation sent instantly to your portal.</p></div>
+    </div>
+    <div class="hiw-detail">
+      <div class="hiw-card"><h3>For Employees</h3><ul>
+        <li>Available 24/7 — no scheduling required</li>
+        <li>Phone or video — from the station or scene</li>
+        <li>Plain-language guidance on next steps</li>
+        <li>Records shared only with authorized staff</li>
+      </ul></div>
+      <div class="hiw-card"><h3>For Employers</h3><ul>
+        <li>Real-time notification when an injury is reported</li>
+        <li>Triage summary delivered to the portal instantly</li>
+        <li>Return-to-duty plan tracked until resolved</li>
+        <li>Analytics dashboard updated after every case</li>
+      </ul></div>
+      <div class="hiw-card"><h3>Clinical Process</h3><ul>
+        <li>Clinician conducts structured occupational health triage</li>
+        <li>Complex cases escalated to supervising physician</li>
+        <li>Recommendations follow ACOEM and ODG guidelines</li>
+        <li>All notes audit-ready for workers' comp and unions</li>
+      </ul></div>
+      <div class="hiw-card"><h3>Technology</h3><ul>
+        <li>HIPAA-compliant telehealth platform</li>
+        <li>Secure employer and employee portals</li>
+        <li>Encrypted data — at rest and in transit</li>
+        <li>Integrates with workers' comp and HR systems</li>
+      </ul></div>
+    </div>
+  </div></div>
+  <div class="cta-strip"><div class="con">
+    <h2>See it in action</h2>
+    <p>Schedule a live walkthrough with the FirstCall team.</p>
+    <a href="#" class="btn-white">Schedule a Demo</a>
+  </div></div>
+</div>
+
+<!-- ══════════ IT & SECURITY ══════════ -->
+<div class="page" id="itsec">
+  <div class="page-hero"><div class="con">
+    <h1>IT & <em>Security</em></h1>
+    <p>Enterprise-grade security and compliance — built in from the start.</p>
+  </div></div>
+  <div class="sec"><div class="con">
+    <div class="sec-grid">
+      <div class="sec-card"><span class="si">🔒</span><h3>End-to-End Encryption</h3><p>All data encrypted at rest (AES-256) and in transit (TLS 1.3) — no exceptions.</p></div>
+      <div class="sec-card"><span class="si">🛡</span><h3>HIPAA Compliance</h3><p>Full HIPAA technical, physical, and administrative safeguards. BAAs available for all employer partners.</p></div>
+      <div class="sec-card"><span class="si">🔑</span><h3>Role-Based Access</h3><p>Granular permission controls for employees, supervisors, HR, and command staff.</p></div>
+      <div class="sec-card"><span class="si">📋</span><h3>Audit Trails</h3><p>Every access event and clinical interaction is time-stamped and logged — fully auditable.</p></div>
+      <div class="sec-card"><span class="si">☁️</span><h3>Secure Cloud Infrastructure</h3><p>Hosted on HIPAA-eligible cloud infrastructure with 99.9% uptime SLA and geo-redundant backups.</p></div>
+      <div class="sec-card"><span class="si">🔗</span><h3>Secure Integrations</h3><p>API-based integrations with workers' comp, HR, and EHR systems — all authenticated and encrypted.</p></div>
+    </div>
+    <div class="dark-box" style="margin-top:32px;">
+      <h3>Compliance & Certifications</h3>
+      <div class="cert-row">
+        <div class="cert">✅ HIPAA Compliant</div>
+        <div class="cert">🔐 AES-256 Encryption</div>
+        <div class="cert">🌐 TLS 1.3 In Transit</div>
+        <div class="cert">📋 OSHA Aligned</div>
+        <div class="cert">⚖️ Union Documentation Ready</div>
+        <div class="cert">☁️ 99.9% Uptime SLA</div>
+      </div>
+    </div>
+  </div></div>
+  <div class="cta-strip"><div class="con">
+    <h2>Questions about security?</h2>
+    <p>Our team can walk through architecture, BAAs, and compliance documentation.</p>
+    <a href="#" class="btn-white">Talk to IT Team</a>
+  </div></div>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <span class="fl">First<span>Call</span> Telehealth</span>
+  <p>© 2026 FirstCall Telehealth · HIPAA Compliant · All rights reserved.</p>
+</footer>
+
+<script>
+  function showPage(id) {
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+    document.querySelectorAll('.n-links a[id^="nav-"]').forEach(a => a.classList.remove('active'));
+    const navEl = document.getElementById('nav-' + id);
+    if (navEl) navEl.classList.add('active');
+    window.scrollTo(0, 0);
+  }
+  function showC(id,btn){ document.querySelectorAll('.cp').forEach(e=>e.classList.remove('on')); document.querySelectorAll('.tog').forEach(e=>e.classList.remove('on')); document.getElementById(id).classList.add('on'); btn.classList.add('on'); }
+  function showT(id,btn){ document.querySelectorAll('.tp').forEach(e=>e.classList.remove('on')); document.querySelectorAll('.pill').forEach(e=>e.classList.remove('on')); document.getElementById(id).classList.add('on'); btn.classList.add('on'); }
+  function calcROI() {
+    const emp = parseFloat(document.getElementById('emp').value) || 0;
+    const inj = parseFloat(document.getElementById('inj').value) || 0;
+    const erCost = parseFloat(document.getElementById('er_cost').value) || 0;
+    const lost = parseFloat(document.getElementById('lost').value) || 0;
+    const rate = parseFloat(document.getElementById('rate').value) || 0;
+    const totalInj = emp * inj;
+    const avoided = totalInj * 0.93;
+    const costSaved = avoided * erCost;
+    const timeSaved = avoided * lost;
+    const prodSaved = timeSaved * rate;
+    const total = costSaved + prodSaved;
+    const fmt = v => v > 0 ? '$' + Math.round(v).toLocaleString() : '—';
+    const fmtN = v => v > 0 ? Math.round(v).toLocaleString() : '—';
+    document.getElementById('r-er').textContent = avoided > 0 ? Math.round(avoided) : '—';
+    document.getElementById('r-cost').textContent = fmt(costSaved);
+    document.getElementById('r-time').textContent = timeSaved > 0 ? Math.round(timeSaved).toLocaleString() + ' hrs' : '—';
+    document.getElementById('r-prod').textContent = fmt(prodSaved);
+    document.getElementById('r-total').textContent = fmt(total);
+  }
+</script>
+</body>
+</html>
